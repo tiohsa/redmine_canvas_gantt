@@ -1,0 +1,120 @@
+{
+  "runtime": {
+    "startCommand": "npm --prefix spa run test:e2e",
+    "healthCheck": "http://127.0.0.1:4173",
+    "isolationMode": "ephemeral-process"
+  },
+  "defaultPerformanceBudget": {
+    "maxStartupMs": 5000,
+    "maxActionLatencyMs": 500,
+    "maxFrameRenderMs": 16
+  },
+  "features": [
+    {
+      "id": "gantt-project-move",
+      "summary": "Reschedule projects and tasks across timeline via drag/drop and save",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "root": "[data-testid='gantt-root'], #root",
+        "suite": "spa/tests/e2e/gantt-project-move.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "move-project-and-persist",
+          "steps": [
+            "Open Canvas Gantt view with mocked or Redmine project fixture",
+            "Drag project/task bar on timeline and save mutations",
+            "Assert schedule mutation payload and updated bar dates"
+          ]
+        }
+      ],
+      "invariants": [
+        "Zero unhandled console or page errors",
+        "Parent dates remain server-owned after mutation settlement"
+      ]
+    },
+    {
+      "id": "gantt-dependency",
+      "summary": "Create, update, and schedule issue relations with successor calendar rules",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-dependency.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "dependency-scheduling",
+          "steps": [
+            "Create or update a precedes/follows relation",
+            "Trigger auto or manual dependency recalculation",
+            "Assert relation persistence and conflict-free schedule state"
+          ]
+        }
+      ],
+      "invariants": [
+        "Zero unhandled console or page errors",
+        "Relations respect Redmine visibility and permissions"
+      ]
+    },
+    {
+      "id": "gantt-conflicts",
+      "summary": "Recover safely from stale lock_version conflicts and superseded async responses",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-conflicts.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "stale-revision-conflict-recovery",
+          "steps": [
+            "Trigger a concurrent mutation with stale lock_version",
+            "Verify conflict state surfaces without overwriting newer server snapshot",
+            "Resolve conflict and confirm clean settlement"
+          ]
+        }
+      ],
+      "invariants": [
+        "Stale async responses never overwrite current task or baseline state"
+      ]
+    },
+    {
+      "id": "gantt-work-timer",
+      "summary": "Synchronize work timer sessions across tabs without drifting from date-only rules",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-work-timer-multitab.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "multi-tab-timer-sync",
+          "steps": [
+            "Start timer session in tab A and observe sync in tab B",
+            "Pause/stop timer and verify session state resolution"
+          ]
+        }
+      ],
+      "invariants": [
+        "Timer domain remains pure and synchronized across tabs"
+      ]
+    },
+    {
+      "id": "business-calendar",
+      "summary": "Apply Redmine project business calendars and holiday overrides in UI and scheduling",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e-redmine/business-calendar.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "project-calendar-holidays",
+          "steps": [
+            "Load Gantt with configured project calendar YAML/CSV fixtures",
+            "Verify non-working days and dependency scheduling align with project calendar"
+          ]
+        }
+      ],
+      "invariants": [
+        "Invalid calendar reloads never replace the last valid snapshot"
+      ]
+    }
+  ]
+}

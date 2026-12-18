@@ -1,0 +1,14 @@
+id: ts-no-hollow-assertions
+snapshots:
+  expect(() => parse('')).toThrow();:
+    labels:
+    - source: expect(() => parse('')).toThrow()
+      style: primary
+      start: 0
+      end: 33
+  expect(result).toBeDefined();:
+    labels:
+    - source: expect(result).toBeDefined()
+      style: primary
+      start: 0
+      end: 28

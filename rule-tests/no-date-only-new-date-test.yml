@@ -1,0 +1,8 @@
+id: no-date-only-new-date
+valid:
+  - "const d = parseDateOnly('2026-01-01');"
+  - "const now = new Date();"
+  - "const ts = new Date('2026-01-01T00:00:00Z');"
+invalid:
+  - "const d = new Date('2026-01-01');"
+  - 'const d = new Date("2026-12-31");'

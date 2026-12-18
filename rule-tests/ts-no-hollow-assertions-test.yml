@@ -1,0 +1,7 @@
+id: ts-no-hollow-assertions
+valid:
+  - "expect(result).toEqual({ status: 'active' });"
+  - "expect(() => parse('')).toThrow(ValidationError);"
+invalid:
+  - "expect(result).toBeDefined();"
+  - "expect(() => parse('')).toThrow();"

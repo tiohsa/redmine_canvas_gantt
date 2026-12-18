@@ -1,0 +1,13 @@
+id: no-file-level-suppression
+valid:
+  - |
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external DOM sync
+  - |
+    // @ts-expect-error CalendarDate must be projected to TimelineDate first.
+invalid:
+  - |
+    /* eslint-disable */
+  - |
+    // eslint-disable @typescript-eslint/no-explicit-any
+  - |
+    // @ts-ignore

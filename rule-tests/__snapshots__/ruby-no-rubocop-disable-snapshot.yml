@@ -1,0 +1,8 @@
+id: ruby-no-rubocop-disable
+snapshots:
+  "# rubocop:disable Metrics/AbcSize\n":
+    labels:
+    - source: "# rubocop:disable Metrics/AbcSize"
+      style: primary
+      start: 0
+      end: 33

@@ -1,0 +1,12 @@
+id: ruby-rspec-anti-patterns
+language: Ruby
+severity: error
+message: Avoid allow_any_instance_of and bare `.to raise_error` without a specific error class/message.
+note: See agents/rules/testing-anti-patterns.md.
+files:
+  - spec/**/*.rb
+rule:
+  any:
+    - pattern: allow_any_instance_of($$$ARGS)
+    - pattern: $TARGET.to raise_error
+    - pattern: $TARGET.to(raise_error)

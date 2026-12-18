@@ -1,0 +1,6 @@
+id: ruby-no-raw-puts
+valid:
+  - 'Rails.logger.info("canvas_gantt.load project=#{project.id}")'
+invalid:
+  - 'puts "debug value"'
+  - 'p payload'

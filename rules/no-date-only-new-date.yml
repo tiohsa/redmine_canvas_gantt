@@ -1,0 +1,16 @@
+id: no-date-only-new-date
+language: TypeScript
+severity: error
+message: Do not parse YYYY-MM-DD strings with new Date(); use spa/src/utils/dateOnly.ts conversions instead.
+note: See agents/rules/project-invariants.md (Date-only invariant).
+files:
+  - spa/src/**/*.ts
+  - spa/src/**/*.tsx
+ignores:
+  - spa/src/**/*.test.ts
+  - spa/src/**/*.test.tsx
+rule:
+  pattern: new Date($ARG)
+constraints:
+  ARG:
+    regex: "^['\"]\\d{4}-\\d{2}-\\d{2}['\"]$"

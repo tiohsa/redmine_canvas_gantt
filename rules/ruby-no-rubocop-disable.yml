@@ -1,0 +1,12 @@
+id: ruby-no-rubocop-disable
+language: Ruby
+severity: error
+message: File-level or inline rubocop:disable directives are forbidden; fix the underlying issue.
+note: See AGENTS.md Section 3.
+files:
+  - app/**/*.rb
+  - lib/**/*.rb
+  - spec/**/*.rb
+rule:
+  kind: comment
+  regex: 'rubocop:disable'

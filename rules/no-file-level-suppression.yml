@@ -1,0 +1,16 @@
+id: no-file-level-suppression
+language: TypeScript
+severity: error
+message: File-level suppressions (eslint-disable, @ts-ignore) are forbidden. Fix the issue or use a rule-scoped eslint-disable-next-line with a reason.
+note: See AGENTS.md Section 3.
+files:
+  - spa/src/**/*.ts
+  - spa/src/**/*.tsx
+rule:
+  kind: comment
+  any:
+    - regex: '@ts-ignore'
+    - all:
+        - regex: 'eslint-disable'
+        - not:
+            regex: 'eslint-disable-next-line|eslint-disable-line'

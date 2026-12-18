@@ -1,0 +1,20 @@
+id: ruby-rspec-anti-patterns
+snapshots:
+  "allow_any_instance_of(Project).to receive(:enabled_module_names).and_return([])\n":
+    labels:
+    - source: allow_any_instance_of(Project)
+      style: primary
+      start: 0
+      end: 30
+  "expect { parse_bad }.to raise_error\n":
+    labels:
+    - source: expect { parse_bad }.to raise_error
+      style: primary
+      start: 0
+      end: 35
+  "expect { parse_bad }.to(raise_error)\n":
+    labels:
+    - source: expect { parse_bad }.to(raise_error)
+      style: primary
+      start: 0
+      end: 36

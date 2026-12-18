@@ -1,0 +1,14 @@
+id: no-date-only-new-date
+snapshots:
+  const d = new Date("2026-12-31");:
+    labels:
+    - source: new Date("2026-12-31")
+      style: primary
+      start: 10
+      end: 32
+  const d = new Date('2026-01-01');:
+    labels:
+    - source: new Date('2026-01-01')
+      style: primary
+      start: 10
+      end: 32

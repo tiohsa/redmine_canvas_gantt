@@ -1,0 +1,292 @@
+[
+  {
+    "type": "cycle",
+    "from": "src/query/canvasQueryUrlCodec.ts",
+    "to": "src/query/queryStateCodec.ts",
+    "unresolvedTo": "./queryStateCodec",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/query/queryStateCodec.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/utils/queryParams.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "src/query/canvasQueryUrlCodec.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/query/canvasQueryUrlCodec.ts",
+    "to": "src/utils/queryParams.ts",
+    "unresolvedTo": "../utils/queryParams",
+    "dependencyTypes": [
+      "local",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/utils/queryParams.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "src/query/canvasQueryUrlCodec.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/query/redmineQueryUrlParser.ts",
+    "to": "src/utils/queryParams.ts",
+    "unresolvedTo": "../utils/queryParams",
+    "dependencyTypes": [
+      "local",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/utils/queryParams.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "src/query/redmineQueryUrlParser.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/services/taskMutationService.ts",
+    "to": "src/stores/taskStore/taskPersistence.ts",
+    "unresolvedTo": "../stores/taskStore/taskPersistence",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/stores/taskStore/taskPersistence.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/services/taskMutationService.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/stores/TaskStore.ts",
+    "to": "src/stores/taskStore/scheduleConflictResolution.ts",
+    "unresolvedTo": "./taskStore/scheduleConflictResolution",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/stores/taskStore/scheduleConflictResolution.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/stores/TaskStore.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/stores/TaskStore.ts",
+    "to": "src/stores/taskStore/taskConflictRecords.ts",
+    "unresolvedTo": "./taskStore/taskConflictRecords",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/stores/taskStore/taskConflictRecords.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/stores/taskStore/scheduleConflictResolution.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "src/stores/TaskStore.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/stores/taskStore/scheduleConflictResolution.ts",
+    "to": "src/stores/taskStore/taskConflictRecords.ts",
+    "unresolvedTo": "./taskConflictRecords",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/stores/taskStore/taskConflictRecords.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/stores/taskStore/scheduleConflictResolution.ts",
+        "dependencyTypes": [
+          "local",
+          "type-only",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "dependency",
+    "from": "src/stores/UIStore.ts",
+    "to": "src/components/sidebar/sidebarColumnCatalog.ts",
+    "unresolvedTo": "../components/sidebar/sidebarColumnCatalog",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-ui-imports-in-core-layers"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/stores/UIStore.ts",
+    "to": "src/components/sidebar/sidebarColumnSettings.ts",
+    "unresolvedTo": "../components/sidebar/sidebarColumnSettings",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-ui-imports-in-core-layers"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/utils/preferences.ts",
+    "to": "src/components/sidebar/sidebarColumnSettings.ts",
+    "unresolvedTo": "../components/sidebar/sidebarColumnSettings",
+    "dependencyTypes": [
+      "local",
+      "type-only",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-ui-imports-in-core-layers"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/utils/queryParams.ts",
+    "to": "src/components/sidebar/sidebarColumnCatalog.ts",
+    "unresolvedTo": "../components/sidebar/sidebarColumnCatalog",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-ui-imports-in-core-layers"
+    }
+  }
+]

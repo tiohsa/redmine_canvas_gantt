@@ -12,6 +12,7 @@
     "build": "tsc -b && vite build",
     "build:watch": "tsc -b && vite build --watch",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview",
     "benchmark": "npm run build && node ./scripts/run-benchmark.mjs",
     "benchmark:critical-path": "npm run test -- --run --config ./bench/vitest.config.ts --reporter=verbose",
@@ -21,6 +22,9 @@
     "security:supply-chain": "node ./scripts/check-supply-chain.mjs",
     "check:i18n-contract": "node --test ./scripts/check-i18n-contract.mjs",
     "check:async-contract": "node ./scripts/check-async-contract.mjs",
+    "check:deps": "depcruise src --config .dependency-cruiser.cjs --ts-config tsconfig.app.json --ignore-known .dependency-cruiser-known-violations.json",
+    "check:ast": "cd .. && ./spa/node_modules/.bin/ast-grep test && ./spa/node_modules/.bin/ast-grep scan",
+    "verify": "npm run lint && npm run typecheck && npm run check:deps && npm run check:async-contract && npm run check:i18n-contract && npm run check:ast && npm run test -- --run",
     "security": "npm run security:supply-chain",
     "test": "mkdir -p .vitest-temp && TMPDIR=.vitest-temp TMP=.vitest-temp TEMP=.vitest-temp vitest",
     "test:e2e": "playwright test",
@@ -36,6 +40,7 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
+    "@ast-grep/cli": "^0.51.4",
     "@eslint/js": "^9.39.1",
     "@playwright/test": "^1.58.1",
     "@testing-library/dom": "^10.4.1",
@@ -46,6 +51,7 @@
     "@types/react-datepicker": "^6.2.0",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.0",
+    "dependency-cruiser": "^18.9.1",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",

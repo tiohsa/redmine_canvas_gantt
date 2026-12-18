@@ -1,0 +1,20 @@
+id: no-file-level-suppression
+snapshots:
+  "/* eslint-disable */\n":
+    labels:
+    - source: /* eslint-disable */
+      style: primary
+      start: 0
+      end: 20
+  "// @ts-ignore\n":
+    labels:
+    - source: // @ts-ignore
+      style: primary
+      start: 0
+      end: 13
+  "// eslint-disable @typescript-eslint/no-explicit-any\n":
+    labels:
+    - source: // eslint-disable @typescript-eslint/no-explicit-any
+      style: primary
+      start: 0
+      end: 52
