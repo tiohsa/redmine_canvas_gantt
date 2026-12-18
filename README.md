@@ -2,7 +2,7 @@
 
 # Redmine Canvas Gantt
 
-A fast, Canvas-based Gantt chart plugin for Redmine 6.0, 6.1, and 7.0. This README and the user manual describe plugin release v0.18.0.
+A fast, Canvas-based Gantt chart plugin for Redmine 6.0, 6.1, and 7.0. This README and the user manual describe plugin release v0.20.0.
 
 [English user manual](https://tiohsa.github.io/redmine_canvas_gantt/en/) · [日本語マニュアル](https://tiohsa.github.io/redmine_canvas_gantt/ja/) · [Developer guide](spa/README.md)
 
@@ -65,11 +65,11 @@ No database migration is required. Access requires `view_canvas_gantt`; baseline
 
 ## Installation
 
-For a basic installation, clone the v0.18.0 release into Redmine's `plugins/` directory, then restart Redmine:
+For a basic installation, clone the v0.20.0 release into Redmine's `plugins/` directory, then restart Redmine:
 
 ```sh
 cd /path/to/redmine/plugins
-git clone --branch v0.18.0 --depth 1 https://github.com/tiohsa/redmine_canvas_gantt.git
+git clone --branch v0.20.0 --depth 1 https://github.com/tiohsa/redmine_canvas_gantt.git
 ```
 
 Enable the REST API and the Canvas Gantt project module, then grant `view_canvas_gantt` to the appropriate roles.
