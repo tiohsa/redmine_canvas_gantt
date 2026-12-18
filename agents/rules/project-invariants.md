@@ -13,7 +13,7 @@ tags:
 ## 1. Project Context & Approach
 
 - Redmine plugin: Ruby/Rails backend (`app/`, `lib/`, `spec/`), React 19 + TypeScript 5.9 + Vite 8 + Zustand 5 SPA (`spa/`), and static user manual (`website/`). Support Redmine 6.0, 6.1, and 7.0.
-- Node.js runtime: `spa/` requires `^20.19.0 || >=22.12.0`; `website/` requires `>=22`.
+- Node.js runtime: `spa/` requires `^22.12.0 || ^24.0.0 || >=26.0.0`; `website/` requires `>=22`.
 - Follow existing code and tests. Read documentation only for the affected area; make the smallest coherent change and preserve unrelated work, public contracts, compatibility, and existing UX.
 - For complex or cross-boundary work, identify invariants and regression scenarios first.
 

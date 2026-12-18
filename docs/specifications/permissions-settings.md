@@ -63,7 +63,7 @@ These values do not remove permission/safe-attribute restrictions. User-selected
 ## Runtime and delivery
 
 - Supported Redmine lines are 6.0, 6.1, and 7.0. Check [CI](../../.github/workflows/ci.yml) and test prerequisites for actual verified combinations.
-- The SPA uses React 19, TypeScript 5.9, Vite 8, and Zustand 5. [spa/package.json](../../spa/package.json) requires Node `^20.19.0 || >=22.12.0`.
+- The SPA uses React 19, TypeScript 5.9, Vite 8, and Zustand 5. [spa/package.json](../../spa/package.json) requires Node `^22.12.0 || ^24.0.0 || >=26.0.0`.
 - The public manual is an independent VitePress project. [website/package.json](../../website/package.json) requires Node `>=22`. Keep SPA and website dependencies separate.
 - In `spa`, `npm run build` runs TypeScript and Vite, generating `assets/build/` and `.vite/manifest.json`. Do not edit generated files directly.
 - [ViteAssetHelper](../../lib/redmine_canvas_gantt/vite_asset_helper.rb) resolves JS/CSS paths from manifest entry `src/main.tsx`.
