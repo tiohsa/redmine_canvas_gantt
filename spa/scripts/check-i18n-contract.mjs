@@ -12,7 +12,7 @@ const sourceFiles = (directory) => readdirSync(directory, { withFileTypes: true 
 // Check the boundary between SPA calls, the Rails payload, and both locale files.
 describe('frontend translation contract', () => {
     it('publishes every literal translation key used by production SPA code', () => {
-        const controller = readFileSync(join(root, 'app/controllers/canvas_gantts_controller.rb'), 'utf8');
+        const controller = readFileSync(join(root, 'lib/redmine_canvas_gantt/i18n_labels.rb'), 'utf8');
         const labels = controller.split('I18N_LABELS = {')[1].split('}.freeze')[0];
         const mappings = new Map([...labels.matchAll(/^\s*(\w+):\s*:(\w+)/gm)]
             .map(match => [match[1], match[2]]));
