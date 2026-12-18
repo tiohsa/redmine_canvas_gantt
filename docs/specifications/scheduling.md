@@ -2,7 +2,7 @@
 
 # Scheduling, Dependencies, and Critical Paths
 
-Reference: development HEAD `d1d910fd0a0ea6f02d34d78fa68f1e3abe61cb22`, code version 0.20.0, reviewed 2026-11-13. The public manual covers tag v0.20.0 (`0c2b68a`); distinguish it from this specification's reviewed commit.
+Reference: development HEAD `d1d910fd0a0ea6f02d34d78fa68f1e3abe61cb22`, code version 0.20.0, reviewed 2026-11-13. The public manual covers v0.21.0; distinguish it from this specification's reviewed commit.
 
 <a id="目的と境界"></a>
 

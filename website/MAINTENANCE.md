@@ -155,3 +155,13 @@ REDMINE_CAPTURE_LOCALE=ja node scripts/capture-display.mjs
 画像・動画は再撮影していません。既存素材の撮影版・撮影記録は維持し、日英トップに旧版の素材を含む旨を表示しています。公開サイトへのデプロイはこのローカル作業には含まれません。
 
 検証: `npm ci --offline --no-audit --no-fund`、`npm run check`（35 Markdown ページ、リンク・アンカー・画像・動画・日英構成・README 互換）、`npm run docs:build`、`npm run test:smoke`（16 件）が成功しました。インストールとブラウザー検証は制限外で実行しました。スモークテストはローカルプレビューを先に起動し、テストプロセスのプロキシ変数を外して実行しています。公開環境や Redmine 本体の動作を検証したものではありません。
+
+## v0.21.0 への更新（2026-12-19）
+
+対象を [v0.21.0](https://github.com/tiohsa/redmine_canvas_gantt/releases/tag/v0.21.0) に向けてローカル更新しました（作業開始時 HEAD は `a01c9debf392eb406d34ae6ddc75a2e7504827ab` で、編集時点でタグおよび GitHub Release は未作成・未公開です）。
+
+`v0.20.0`（`b272f91`）以降の変更は README / `AGENTS.md` のバージョン表記更新（`89e4149`）および Ruby コントローラーの内部リファクタリング（`a01c9de`）のみであり、ユーザーから見える機能や UI の変更はありません。
+
+既存の画像・動画は再撮影していません。公開 Pages へのデプロイはこのローカル作業には含まれません。
+
+検証: `website/` で `npm run check`（35 Markdown ページ、リンク・アンカー・画像・動画・日英構成・README 互換）、`npm run docs:build`、`npm run test:smoke`（プレビューサーバーを先に起動した状態で 16 件）、および `spa/` で `npm run check:i18n-contract` が成功しました。公開環境や Redmine 本体の動作を検証したものではありません。
