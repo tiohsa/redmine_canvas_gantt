@@ -2,7 +2,7 @@
 
 # Redmine Canvas Gantt
 
-Redmine 6.0、6.1、7.0 向けの高速な Canvas ベースのガントチャートプラグインです。この README とユーザーマニュアルはプラグイン v0.18.0 の内容です。
+Redmine 6.0、6.1、7.0 向けの高速な Canvas ベースのガントチャートプラグインです。この README とユーザーマニュアルはプラグイン v0.21.0 の内容です。
 
 [日本語マニュアル](https://tiohsa.github.io/redmine_canvas_gantt/ja/) · [English user manual](https://tiohsa.github.io/redmine_canvas_gantt/en/) · [開発者向けガイド](spa/README_ja.md)
 
@@ -65,11 +65,11 @@ DB マイグレーションは不要です。チャートの表示には `view_c
 
 ## インストール
 
-v0.18.0 を Redmine の `plugins/` に clone して Redmine を再起動します。
+v0.21.0 を Redmine の `plugins/` に clone して Redmine を再起動します。
 
 ```sh
 cd /path/to/redmine/plugins
-git clone --branch v0.18.0 --depth 1 https://github.com/tiohsa/redmine_canvas_gantt.git
+git clone --branch v0.21.0 --depth 1 https://github.com/tiohsa/redmine_canvas_gantt.git
 ```
 
 REST API とプロジェクトの Canvas Gantt モジュールを有効にし、利用ロールに `view_canvas_gantt` を付与します。

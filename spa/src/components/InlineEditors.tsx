@@ -153,6 +153,14 @@ export const SelectEditor: React.FC<{
         }
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key !== 'Escape') return;
+        if (savingRef.current) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onCancel();
+    };
+
     return (
         <div 
             style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
@@ -162,6 +170,7 @@ export const SelectEditor: React.FC<{
                 <input
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
+                    onKeyDown={handleKeyDown}
                     placeholder={i18n.t('label_search') || 'Search...'}
                     style={buildControlStyle({
                         controlHeight,
@@ -178,6 +187,7 @@ export const SelectEditor: React.FC<{
                     const next = raw === '' ? null : Number(raw);
                     void commit(next);
                 }}
+                onKeyDown={handleKeyDown}
                 onBlur={(e) => {
                     if (savingRef.current) return;
                     const container = e.currentTarget.parentElement;

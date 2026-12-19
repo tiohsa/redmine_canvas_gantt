@@ -229,15 +229,21 @@ describe('TimerStore', () => {
         };
         await useTimerStore.getState().beginTimerRecordingSubmission(context);
 
-        const originalRemove = Storage.prototype.removeItem;
-        const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key: string) {
+        const storageProto = Object.getPrototypeOf(window.localStorage) as Partial<Storage> | null;
+        const storageTarget = storageProto && typeof storageProto.removeItem === 'function'
+            ? (storageProto as Storage)
+            : window.localStorage;
+        const originalRemove = storageTarget.removeItem;
+        const remove = vi.spyOn(storageTarget, 'removeItem').mockImplementation(function (this: Storage, key: string) {
             if (key === getTimerStorageKeys().session) throw new Error('cleanup denied');
             originalRemove.call(this, key);
         });
-
-        await useTimerStore.getState().completeTimerRecording(context);
-        expect(useTimerStore.getState().session?.recordingAttempt?.phase).toBe('confirmed');
-        remove.mockRestore();
+        try {
+            await useTimerStore.getState().completeTimerRecording(context);
+            expect(useTimerStore.getState().session?.recordingAttempt?.phase).toBe('confirmed');
+        } finally {
+            remove.mockRestore();
+        }
 
         await useTimerStore.getState().completeTimerRecording(context);
         expect(useTimerStore.getState().session).toBeNull();
@@ -269,11 +275,18 @@ describe('TimerStore', () => {
     it('does not write the canonical session during a steady running tick', async () => {
         await useTimerStore.getState().startTimer(mockTask, 30);
         const sessionKey = getTimerStorageKeys().session;
-        const setItem = vi.spyOn(Storage.prototype, 'setItem');
+        const storageProto = Object.getPrototypeOf(window.localStorage) as Partial<Storage> | null;
+        const storageTarget = storageProto && typeof storageProto.setItem === 'function'
+            ? (storageProto as Storage)
+            : window.localStorage;
+        const setItem = vi.spyOn(storageTarget, 'setItem');
+        try {
+            await useTimerStore.getState().tick();
 
-        await useTimerStore.getState().tick();
-
-        expect(setItem.mock.calls.filter(([key]) => key === sessionKey)).toHaveLength(0);
+            expect(setItem.mock.calls.filter(([key]) => key === sessionKey)).toHaveLength(0);
+        } finally {
+            setItem.mockRestore();
+        }
     });
 
     it('reconciles an overdue canonical session during startup before exposing it to actions', async () => {

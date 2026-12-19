@@ -17,6 +17,7 @@ export const isAlternativePackageManager = (execPath = '') => (
 );
 
 const allowedInstallScripts = new Set([
+  'node_modules/@ast-grep/cli',
   'node_modules/esbuild',
   'node_modules/fsevents',
   'node_modules/playwright/node_modules/fsevents',

@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules', 'build', 'coverage', '*.min.js']),
+  globalIgnores(['dist', 'node_modules', 'build', 'coverage', '*.min.js', '../assets/build']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -18,6 +18,13 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/utils/logger.ts', '**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      'no-console': ['error', { allow: ['warn', 'error', 'debug'] }],
     },
   },
 ])

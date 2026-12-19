@@ -8,8 +8,8 @@ The feature specifications in this directory are the **canonical development spe
 
 - Review date: 2026-11-13.
 - Initial reference commit: `d1d910fd0a0ea6f02d34d78fa68f1e3abe61cb22`.
-- Plugin version of the reference code: `0.20.0`. The initial specifications covered the commit 12 commits after tag `v0.19.0`. The public manual now covers tag `v0.20.0` (`0c2b68a`); distinguish it from the reviewed commit recorded in each development specification.
-- The canonical public user manuals are [Japanese](../website/ja/index.md) and [English](../website/en/index.md). They currently cover v0.20.0.
+- Plugin version of the reference code: `0.20.0`. The initial specifications covered the commit 12 commits after tag `v0.19.0`. The public manual now covers v0.21.0; distinguish it from the reviewed commit recorded in each development specification.
+- The canonical public user manuals are [Japanese](../website/ja/index.md) and [English](../website/en/index.md). They currently cover v0.21.0.
 - Implementation and test references provide entry points to the supporting evidence. They do not mean that all linked tests passed or that behavior was verified in every environment.
 - Keep current implementation separate from future requirements. Record unresolved issues and unverified constraints in the limitations of the relevant specification.
 

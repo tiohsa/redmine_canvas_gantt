@@ -37,6 +37,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .env*
+*.pem
+*.key
 
 # Test / coverage
 coverage/

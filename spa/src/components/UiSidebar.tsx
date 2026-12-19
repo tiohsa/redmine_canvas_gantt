@@ -153,7 +153,11 @@ export const UiSidebar: React.FC = () => {
     const selectedTaskId = useTaskStore(state => state.selectedTaskId);
     const selectedTaskIds = useTaskStore(state => state.selectedTaskIds);
     const projectExpansion = useTaskStore(state => state.projectExpansion);
+    const versionExpansion = useTaskStore(state => state.versionExpansion);
     const taskExpansion = useTaskStore(state => state.taskExpansion);
+    const groupByProject = useTaskStore(state => state.groupByProject);
+    const groupByAssignee = useTaskStore(state => state.groupByAssignee);
+    const showVersions = useTaskStore(state => state.showVersions);
     const customFields = useTaskStore(state => state.customFields);
     const toggleProjectExpansion = useTaskStore(state => state.toggleProjectExpansion);
     const toggleTaskExpansion = useTaskStore(state => state.toggleTaskExpansion);
@@ -905,53 +909,43 @@ export const UiSidebar: React.FC = () => {
                                 }
 
                                 {
-                                    col.key === 'subject' && (
-                                        <div style={{ display: 'flex', gap: sidebarGapSm, marginLeft: 'auto', marginRight: sidebarRowPaddingX }}>
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    toggleAllExpansion();
-                                                }}
-                                                title={(() => {
-                                                    const anyProjectCollapsed = useTaskStore.getState().groupByProject &&
-                                                        Object.keys(projectExpansion).length > 0 &&
-                                                        Object.values(projectExpansion).some(v => v === false);
-                                                    const anyAssigneeCollapsed = useTaskStore.getState().groupByAssignee &&
-                                                        Object.keys(projectExpansion).length > 0 &&
-                                                        Object.values(projectExpansion).some(v => v === false);
-                                                    const anyTaskCollapsed = tasks.some(t => t.hasChildren && taskExpansion[t.id] === false);
-                                                    return (anyProjectCollapsed || anyAssigneeCollapsed || anyTaskCollapsed)
-                                                        ? tr('button_expand_all')
-                                                        : tr('button_collapse_all');
-                                                })()}
-                                                className="header-action-button"
-                                                style={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    width: `${sidebarButtonSize}px`,
-                                                    height: `${sidebarButtonSize}px`,
-                                                    padding: 0,
-                                                    border: `1px solid ${designTokens.borderSubtle}`,
-                                                    borderRadius: '4px',
-                                                    backgroundColor: designTokens.controlBg,
-                                                    color: sidebarMutedText,
-                                                    cursor: 'pointer'
-                                                }}
-                                            >
-                                                {(() => {
-                                                    const anyProjectCollapsed = useTaskStore.getState().groupByProject &&
-                                                        Object.keys(projectExpansion).length > 0 &&
-                                                        Object.values(projectExpansion).some(v => v === false);
-                                                    const anyAssigneeCollapsed = useTaskStore.getState().groupByAssignee &&
-                                                        Object.keys(projectExpansion).length > 0 &&
-                                                        Object.values(projectExpansion).some(v => v === false);
-                                                    const anyTaskCollapsed = tasks.some(t => t.hasChildren && taskExpansion[t.id] === false);
-                                                    return (anyProjectCollapsed || anyAssigneeCollapsed || anyTaskCollapsed) ? <ExpandAllIcon /> : <CollapseAllIcon />;
-                                                })()}
-                                            </button>
-                                        </div>
-                                    )
+                                    col.key === 'subject' && (() => {
+                                        const anyProjectCollapsed = (groupByProject || groupByAssignee) &&
+                                            Object.keys(projectExpansion).length > 0 &&
+                                            Object.values(projectExpansion).some(v => v === false);
+                                        const anyVersionCollapsed = showVersions &&
+                                            Object.keys(versionExpansion).length > 0 &&
+                                            Object.values(versionExpansion).some(v => v === false);
+                                        const anyTaskCollapsed = tasks.some(t => t.hasChildren && taskExpansion[t.id] === false);
+                                        const shouldExpandAll = anyProjectCollapsed || anyVersionCollapsed || anyTaskCollapsed;
+                                        return (
+                                            <div style={{ display: 'flex', gap: sidebarGapSm, marginLeft: 'auto', marginRight: sidebarRowPaddingX }}>
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        toggleAllExpansion();
+                                                    }}
+                                                    title={shouldExpandAll ? tr('button_expand_all') : tr('button_collapse_all')}
+                                                    className="header-action-button"
+                                                    style={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        width: `${sidebarButtonSize}px`,
+                                                        height: `${sidebarButtonSize}px`,
+                                                        padding: 0,
+                                                        border: `1px solid ${designTokens.borderSubtle}`,
+                                                        borderRadius: '4px',
+                                                        backgroundColor: designTokens.controlBg,
+                                                        color: sidebarMutedText,
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    {shouldExpandAll ? <ExpandAllIcon /> : <CollapseAllIcon />}
+                                                </button>
+                                            </div>
+                                        );
+                                    })()
                                 }
 
                                 {!isLastColumn && (

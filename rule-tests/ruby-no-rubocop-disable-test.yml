@@ -1,0 +1,7 @@
+id: ruby-no-rubocop-disable
+valid:
+  - |
+    # Explain non-obvious business calendar invariant
+invalid:
+  - |
+    # rubocop:disable Metrics/AbcSize

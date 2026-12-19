@@ -1,0 +1,11 @@
+id: no-wait-for-timeout
+valid:
+  - |
+    await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  - |
+    await page.waitForResponse((res) => res.url().includes('/api/orders'));
+  - |
+    await expect(page.getByText('Loading...')).toBeHidden({ timeout: 30000 });
+invalid:
+  - |
+    await page.waitForTimeout(3000);

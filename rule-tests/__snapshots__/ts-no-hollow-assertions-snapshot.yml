@@ -1,0 +1,26 @@
+id: ts-no-hollow-assertions
+snapshots:
+  await expect(fetchData()).rejects.toThrow();:
+    labels:
+    - source: expect(fetchData()).rejects.toThrow()
+      style: primary
+      start: 6
+      end: 43
+  expect(() => parse('')).toThrow();:
+    labels:
+    - source: expect(() => parse('')).toThrow()
+      style: primary
+      start: 0
+      end: 33
+  "expect(button, 'exists').toBeDefined();":
+    labels:
+    - source: expect(button, 'exists').toBeDefined()
+      style: primary
+      start: 0
+      end: 38
+  expect(result).toBeDefined();:
+    labels:
+    - source: expect(result).toBeDefined()
+      style: primary
+      start: 0
+      end: 28

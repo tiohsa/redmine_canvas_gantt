@@ -2,6 +2,8 @@
   "name": "redmine-canvas-gantt",
   "private": true,
   "scripts": {
-    "test": "cd spa && npm run test --"
+    "test": "cd spa && npm run test --",
+    "verify": "npm --prefix spa run verify",
+    "verify:e2e": "VERIFY_TYPECHECK_CMD='npm --prefix spa run typecheck' VERIFY_LINT_CMD='npm --prefix spa run lint' VERIFY_TEST_CMD='npm --prefix spa run test -- --run' VERIFY_E2E_CMD='npm --prefix spa run test:e2e' node verification/verify-cli.mjs"
   }
 }

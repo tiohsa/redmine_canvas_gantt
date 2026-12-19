@@ -1,0 +1,15 @@
+# Guardrail & verification paths require explicit owner review
+/AGENTS.md @tiohsa
+/agents/rules/ @tiohsa
+/sgconfig.yml @tiohsa
+/rules/ @tiohsa
+/rule-tests/ @tiohsa
+/spa/eslint.config.js @tiohsa
+/spa/.dependency-cruiser.cjs @tiohsa
+/spa/.dependency-cruiser-known-violations.json @tiohsa
+/spa/scripts/check-async-contract.mjs @tiohsa
+/spa/scripts/check-i18n-contract.mjs @tiohsa
+/spa/scripts/check-supply-chain.mjs @tiohsa
+/spa/scripts/check-test-guardrails.mjs @tiohsa
+/verification/ @tiohsa
+/.github/CODEOWNERS @tiohsa

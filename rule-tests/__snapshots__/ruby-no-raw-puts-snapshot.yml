@@ -1,0 +1,14 @@
+id: ruby-no-raw-puts
+snapshots:
+  p payload:
+    labels:
+    - source: p payload
+      style: primary
+      start: 0
+      end: 9
+  puts "debug value":
+    labels:
+    - source: puts "debug value"
+      style: primary
+      start: 0
+      end: 18

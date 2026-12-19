@@ -82,4 +82,11 @@ describe('HelpDialog', () => {
         expect(icon.querySelector('circle')).toHaveAttribute('cx', '12');
         expect(icon.querySelector('circle')).toHaveAttribute('r', '3');
     });
+
+    it('exposes accessible dialog role and modal state linked to its heading', () => {
+        openHelp('English');
+        const dialog = screen.getByRole('dialog', { name: 'English Help' });
+        expect(dialog).toBeInTheDocument();
+        expect(dialog).toHaveAttribute('aria-modal', 'true');
+    });
 });

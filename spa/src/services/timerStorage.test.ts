@@ -377,15 +377,22 @@ describe('Timer Storage & Persistence', () => {
         const original = createSampleSession();
         persistTimerSession(original, scope);
         const sessionKey = getTimerStorageKeys(scope).session;
-        const setItem = vi.spyOn(Storage.prototype, 'setItem');
+        const storageProto = Object.getPrototypeOf(window.localStorage) as Partial<Storage> | null;
+        const storageTarget = storageProto && typeof storageProto.setItem === 'function'
+            ? (storageProto as Storage)
+            : window.localStorage;
+        const setItem = vi.spyOn(storageTarget, 'setItem');
+        try {
+            await mutateStoredTimerSession(
+                canonical => extendTimerSession(canonical!, 15, baseTime + 20 * 60 * 1000),
+                scope,
+                baseTime + 20 * 60 * 1000
+            );
 
-        await mutateStoredTimerSession(
-            canonical => extendTimerSession(canonical!, 15, baseTime + 20 * 60 * 1000),
-            scope,
-            baseTime + 20 * 60 * 1000
-        );
-
-        expect(setItem.mock.calls.filter(([key]) => key === sessionKey)).toHaveLength(1);
+            expect(setItem.mock.calls.filter(([key]) => key === sessionKey)).toHaveLength(1);
+        } finally {
+            setItem.mockRestore();
+        }
     });
 
     it('claims a deadline notification only once across competing mutations', async () => {

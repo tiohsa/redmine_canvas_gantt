@@ -288,6 +288,7 @@ const questionIcon = (
 );
 
 export const HelpDialog: React.FC = () => {
+    const titleId = React.useId();
     const isHelpDialogOpen = useUIStore((state) => state.isHelpDialogOpen);
     const closeHelpDialog = useUIStore((state) => state.closeHelpDialog);
 
@@ -495,6 +496,9 @@ export const HelpDialog: React.FC = () => {
             }}
         >
             <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
                 style={{
                     width: '100%',
                     maxWidth: '1200px',
@@ -520,7 +524,7 @@ export const HelpDialog: React.FC = () => {
                         backgroundColor: '#ffffff'
                     }}
                 >
-                    <h2 style={{ margin: 0, fontFamily: fontFamilies.ui, fontSize: '18px', fontWeight: 600, color: '#222222', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h2 id={titleId} style={{ margin: 0, fontFamily: fontFamilies.ui, fontSize: '18px', fontWeight: 600, color: '#222222', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         {questionIcon}
                         {i18n.t('label_help') || 'Help'}
                     </h2>

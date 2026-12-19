@@ -2393,4 +2393,127 @@ describe('UiSidebar', () => {
 
         expect(cancelAnimationFrame).toHaveBeenCalled();
     });
+
+    it('switches header button to Expand All when versions are collapsed and restores Collapse All on click', () => {
+        window.RedmineCanvasGantt = {
+            ...(window.RedmineCanvasGantt ?? {}),
+            i18n: {
+                ...(window.RedmineCanvasGantt?.i18n ?? {}),
+                button_collapse_all: 'Collapse All',
+                button_expand_all: 'Expand All'
+            }
+        } as typeof window.RedmineCanvasGantt;
+
+        useTaskStore.setState({
+            showVersions: true,
+            groupByProject: false,
+            groupByAssignee: false
+        });
+        useTaskStore.getState().setTasks([
+            {
+                id: 'parent-v1',
+                subject: 'Parent V1',
+                projectId: 'p1',
+                projectName: 'P1',
+                fixedVersionId: 'v1',
+                fixedVersionName: 'v1.0',
+                startDate: 0,
+                dueDate: 1,
+                ratioDone: 0,
+                statusId: 1,
+                lockVersion: 0,
+                editable: true,
+                rowIndex: 0,
+                hasChildren: true
+            },
+            {
+                id: 'child-v1',
+                subject: 'Child V1',
+                projectId: 'p1',
+                projectName: 'P1',
+                parentId: 'parent-v1',
+                fixedVersionId: 'v1',
+                fixedVersionName: 'v1.0',
+                startDate: 0,
+                dueDate: 1,
+                ratioDone: 0,
+                statusId: 1,
+                lockVersion: 0,
+                editable: true,
+                rowIndex: 1,
+                hasChildren: false
+            }
+        ]);
+
+        render(<UiSidebar />);
+
+        const collapseAllButton = screen.getByTitle('Collapse All');
+        fireEvent.click(collapseAllButton);
+
+        expect(screen.getByTitle('Expand All')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByTitle('Expand All'));
+        expect(screen.getByTitle('Collapse All')).toBeInTheDocument();
+    });
+
+    it('shows Expand All on partial version collapse and ignores versionExpansion when showVersions is false', () => {
+        window.RedmineCanvasGantt = {
+            ...(window.RedmineCanvasGantt ?? {}),
+            i18n: {
+                ...(window.RedmineCanvasGantt?.i18n ?? {}),
+                button_collapse_all: 'Collapse All',
+                button_expand_all: 'Expand All'
+            }
+        } as typeof window.RedmineCanvasGantt;
+
+        useTaskStore.setState({
+            showVersions: true,
+            groupByProject: false,
+            groupByAssignee: false,
+            versionExpansion: { v1: false, v2: true }
+        });
+        useTaskStore.getState().setTasks([
+            {
+                id: 't1',
+                subject: 'Task 1',
+                projectId: 'p1',
+                projectName: 'P1',
+                fixedVersionId: 'v1',
+                fixedVersionName: 'v1.0',
+                startDate: 0,
+                dueDate: 1,
+                ratioDone: 0,
+                statusId: 1,
+                lockVersion: 0,
+                editable: true,
+                rowIndex: 0,
+                hasChildren: false
+            },
+            {
+                id: 't2',
+                subject: 'Task 2',
+                projectId: 'p1',
+                projectName: 'P1',
+                fixedVersionId: 'v2',
+                fixedVersionName: 'v2.0',
+                startDate: 0,
+                dueDate: 1,
+                ratioDone: 0,
+                statusId: 1,
+                lockVersion: 0,
+                editable: true,
+                rowIndex: 1,
+                hasChildren: false
+            }
+        ]);
+
+        const { rerender } = render(<UiSidebar />);
+        expect(screen.getByTitle('Expand All')).toBeInTheDocument();
+
+        act(() => {
+            useTaskStore.setState({ showVersions: false });
+        });
+        rerender(<UiSidebar />);
+        expect(screen.getByTitle('Collapse All')).toBeInTheDocument();
+    });
 });

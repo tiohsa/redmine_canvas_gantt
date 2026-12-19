@@ -98,6 +98,72 @@ describe('InlineEditors', () => {
         await waitFor(() => expect(select).toBeEnabled());
     });
 
+    it('cancels select editing on Escape without committing', () => {
+        const onCancel = vi.fn();
+        const onCommit = vi.fn().mockResolvedValue(undefined);
+
+        render(
+            <SelectEditor
+                value={1}
+                options={[{ id: 1, name: 'One' }, { id: 2, name: 'Two' }]}
+                onCancel={onCancel}
+                onCommit={onCommit}
+            />
+        );
+
+        fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+
+        expect(onCancel).toHaveBeenCalledTimes(1);
+        expect(onCommit).not.toHaveBeenCalled();
+    });
+
+    it('cancels searchable select editing on Escape from the search input without committing', () => {
+        const onCancel = vi.fn();
+        const onCommit = vi.fn().mockResolvedValue(undefined);
+        const options = Array.from({ length: 21 }, (_, index) => ({
+            id: index + 1,
+            name: `Option ${index + 1}`
+        }));
+
+        render(
+            <SelectEditor
+                value={1}
+                options={options}
+                onCancel={onCancel}
+                onCommit={onCommit}
+            />
+        );
+
+        fireEvent.keyDown(screen.getByPlaceholderText('Search...'), { key: 'Escape' });
+
+        expect(onCancel).toHaveBeenCalledTimes(1);
+        expect(onCommit).not.toHaveBeenCalled();
+    });
+
+    it('does not cancel on Escape while a select commit is pending', async () => {
+        const save = deferred<void>();
+        const onCancel = vi.fn();
+        const onCommit = vi.fn(() => save.promise);
+
+        render(
+            <SelectEditor
+                value={1}
+                options={[{ id: 1, name: 'One' }, { id: 2, name: 'Two' }]}
+                onCancel={onCancel}
+                onCommit={onCommit}
+            />
+        );
+
+        const select = screen.getByRole('combobox');
+        fireEvent.change(select, { target: { value: '2' } });
+        await waitFor(() => expect(select).toBeDisabled());
+        fireEvent.keyDown(select, { key: 'Escape' });
+
+        expect(onCancel).not.toHaveBeenCalled();
+        save.resolve();
+        await waitFor(() => expect(select).toBeEnabled());
+    });
+
     it('applies explicit control dimensions to subject inputs', () => {
         render(
             <SubjectEditor

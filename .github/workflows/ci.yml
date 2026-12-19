@@ -41,7 +41,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 
@@ -74,7 +74,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 
@@ -89,6 +89,12 @@ jobs:
 
       - name: Check async state contract boundaries
         run: npm run check:async-contract
+
+      - name: Check dependency boundaries
+        run: npm run check:deps
+
+      - name: Check ast-grep rules and scan
+        run: npm run check:ast
 
       - name: Check npm supply chain
         run: npm run security
@@ -106,7 +112,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 
@@ -137,7 +143,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 
@@ -166,7 +172,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 
@@ -214,7 +220,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 
@@ -292,7 +298,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.19.0'
+          node-version: '22'
           cache: npm
           cache-dependency-path: spa/package-lock.json
 

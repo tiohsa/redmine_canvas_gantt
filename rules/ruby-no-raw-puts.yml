@@ -1,0 +1,12 @@
+id: ruby-no-raw-puts
+language: Ruby
+severity: error
+message: Avoid raw puts/p in product Ruby code; use Rails.logger instead.
+note: See agents/rules/logging-and-secrets.md.
+files:
+  - app/**/*.rb
+  - lib/**/*.rb
+rule:
+  any:
+    - pattern: puts $$$ARGS
+    - pattern: p $$$ARGS

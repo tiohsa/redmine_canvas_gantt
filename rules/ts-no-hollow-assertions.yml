@@ -1,0 +1,16 @@
+id: ts-no-hollow-assertions
+language: TypeScript
+severity: warning
+message: Avoid hollow assertions (toBeDefined() or bare toThrow()); assert concrete values or specific error types/messages.
+note: See agents/rules/testing-anti-patterns.md.
+files:
+  - spa/src/**/*.test.ts
+  - spa/src/**/*.test.tsx
+  - spa/tests/e2e/**/*.ts
+  - spa/tests/e2e-redmine/**/*.ts
+  - website/tests/**/*.spec.ts
+rule:
+  any:
+    - pattern: expect($$$ACTUAL).toBeDefined()
+    - pattern: expect($$$ACTUAL).toThrow()
+    - pattern: expect($$$ACTUAL).rejects.toThrow()
