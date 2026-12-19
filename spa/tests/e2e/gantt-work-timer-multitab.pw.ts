@@ -89,6 +89,11 @@ test('serializes simultaneous timer starts and synchronizes the winner across ta
   await expect(pageA.getByTestId('global-timer-subject')).toHaveText(await pageB.getByTestId('global-timer-subject').innerText());
 
   await Promise.all([
+    dismissRunningNoticeIfPresent(pageA, canonical.issueId),
+    dismissRunningNoticeIfPresent(pageB, canonical.issueId),
+  ]);
+
+  await Promise.all([
     pageA.getByTestId('global-timer-quick-extend').click(),
     pageB.getByTestId('global-timer-quick-extend').click(),
   ]);
@@ -98,17 +103,10 @@ test('serializes simultaneous timer starts and synchronizes the winner across ta
     if (!key) return null;
     const session = JSON.parse(localStorage.getItem(key)!) as { deadlineAt: number; revision: number };
     return { deadlineAt: session.deadlineAt, revision: session.revision };
-  })).toMatchObject({
-    deadlineAt: expect.any(Number),
-    revision: expect.any(Number),
+  })).toEqual({
+    deadlineAt: initialDeadline + 30 * 60 * 1000,
+    revision: initialRevision + 2,
   });
-
-  const afterConcurrentExtend = await pageA.evaluate(() => {
-    const key = Object.keys(localStorage).find(candidate => candidate.startsWith('redmine_canvas_gantt_timer_session:'))!;
-    return JSON.parse(localStorage.getItem(key)!) as { deadlineAt: number; revision: number };
-  });
-  expect(afterConcurrentExtend.deadlineAt).toBe(initialDeadline + 30 * 60 * 1000);
-  expect(afterConcurrentExtend.revision).toBe(initialRevision + 2);
 
   await pageA.evaluate(() => {
     const key = Object.keys(localStorage).find(candidate => candidate.startsWith('redmine_canvas_gantt_timer_session:'))!;
