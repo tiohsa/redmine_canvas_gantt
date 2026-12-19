@@ -10,5 +10,6 @@
 /spa/scripts/check-async-contract.mjs @tiohsa
 /spa/scripts/check-i18n-contract.mjs @tiohsa
 /spa/scripts/check-supply-chain.mjs @tiohsa
+/spa/scripts/check-test-guardrails.mjs @tiohsa
 /verification/ @tiohsa
 /.github/CODEOWNERS @tiohsa

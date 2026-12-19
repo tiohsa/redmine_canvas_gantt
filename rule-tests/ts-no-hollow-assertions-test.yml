@@ -2,6 +2,9 @@ id: ts-no-hollow-assertions
 valid:
   - "expect(result).toEqual({ status: 'active' });"
   - "expect(() => parse('')).toThrow(ValidationError);"
+  - "await expect(fetchData()).rejects.toThrow(/Network error/);"
 invalid:
   - "expect(result).toBeDefined();"
+  - "expect(button, 'exists').toBeDefined();"
   - "expect(() => parse('')).toThrow();"
+  - "await expect(fetchData()).rejects.toThrow();"

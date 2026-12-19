@@ -11,3 +11,5 @@ invalid:
     // eslint-disable @typescript-eslint/no-explicit-any
   - |
     // @ts-ignore
+  - |
+    // @ts-nocheck

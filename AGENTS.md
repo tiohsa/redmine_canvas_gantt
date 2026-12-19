@@ -27,11 +27,12 @@ Repository operating instructions for AI coding agents and developers. Keep this
 ## 3. Standard Development & Testing Workflow
 
 1. **Confirm Acceptance Criteria First:** Check `docs/specifications/` and task/issue acceptance criteria and boundary cases before editing code.
-2. **Implement Within Boundaries:** Preserve existing framework roots and store/service boundaries (`spa/scripts/check-async-contract.mjs`). Prefer `ast-grep run` for syntax-aware search and `ast-grep scan` to check rules. Never add file-level suppression directives (`eslint-disable`, `@ts-ignore`, `# rubocop:disable`); rule-scoped inline suppressions require a reason comment and are allowed only on external-SDK/generated boundaries. Never edit `assets/build/` by hand.
+2. **Implement Within Boundaries:** Preserve existing framework roots and store/service boundaries (`spa/scripts/check-async-contract.mjs`). Prefer `ast-grep run` for syntax-aware search and `ast-grep scan` to check rules. Never add file-level suppression directives (`eslint-disable`, `@ts-ignore`, `@ts-nocheck`, `# rubocop:disable`); rule-scoped inline suppressions require a reason comment and are allowed only on external-SDK/generated boundaries. Never edit `assets/build/` by hand.
 3. **Write Behavior-Driven Tests (`agents/rules/testing-anti-patterns.md`):**
+   - Follow Red-Green-Refactor (`test-driven-development` for unit/integration, `e2e-testing` for E2E): expand acceptance criteria into a test list first and finish with `npm run verify`.
    - Test public entry points (`index.*`, store actions, controller endpoints), never `*/internal/*` details.
    - Mock only external I/O boundaries (never `allow_any_instance_of` or internal modules).
-   - Assert concrete values, state transitions, and specific error classes/messages (no `toBeDefined()`, bare `toThrow()`, or bare `.to raise_error`).
+   - Assert concrete values, state transitions, and specific error classes/messages. Static guardrails (`ast-grep` / `spa/scripts/check-test-guardrails.mjs`) block fixed `waitForTimeout()`, XPath selectors, `toBeDefined()`, bare `toThrow()`, and bare `.to raise_error`.
    - Cover boundary/failure cases (timezone/DST, permissions, empty/invalid inputs) alongside happy paths.
 4. **Run Single Verification Command:** Update `verification/feature-map.json` when E2E features/selectors change, then run:
    ```bash

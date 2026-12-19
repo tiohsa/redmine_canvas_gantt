@@ -26,6 +26,18 @@ type RawTask = {
   priority_id?: number;
   priority_name?: string;
   has_children?: boolean;
+  estimated_hours?: number | null;
+  spent_hours?: number | null;
+  author_name?: string | null;
+};
+
+type ActualWorkloadEntry = {
+  id: string;
+  issueId: string;
+  userId: number;
+  userName: string;
+  spentOn: string;
+  hours: number;
 };
 
 type MockData = {
@@ -34,10 +46,19 @@ type MockData = {
   versions: Array<Record<string, unknown>>;
   statuses: Array<{ id: number; name: string; is_closed: boolean }>;
   project: { id: number; name: string };
-  permissions: { editable: boolean; viewable: boolean };
+  permissions: {
+    editable: boolean;
+    viewable: boolean;
+    baseline_editable?: boolean;
+    baseline_viewable?: boolean;
+    deletable?: boolean;
+  };
+  baseline?: Record<string, unknown> | null;
+  baseline_warnings?: string[];
   filter_options?: {
     projects?: Array<{ id: number | string; name: string }>;
     assignees?: Array<{ id: number | null; name: string | null; project_ids?: Array<number | string> }>;
+    trackers?: Array<{ id: number; name: string; project_ids?: Array<number | string> }>;
   };
   initial_state?: Record<string, unknown>;
 };
@@ -47,10 +68,19 @@ type SetupOptions = {
   onDataRequest?: (data: MockData, requestCount: number) => void;
   preferences?: Record<string, unknown>;
   onPatchTask?: (payload: unknown) => void;
+  onDeleteTask?: (taskId: string) => void;
+  failTaskDelete?: boolean;
   onCreateRelation?: (payload: unknown) => void;
   onUpdateRelation?: (relationId: string, payload: unknown) => void;
   onDeleteRelation?: (relationId: string) => void;
   onBulkCreateSubtasks?: (payload: unknown) => void;
+  bulkCreateSubtasksResponse?: (payload: unknown) => { status: number; body: Record<string, unknown> };
+  subtaskTrackers?: Array<{ id: number; name: string }>;
+  onSaveBaseline?: (payload: unknown) => void;
+  saveBaselineResponse?: (payload: unknown) => { status: number; body: Record<string, unknown> };
+  actualWorkloadEntries?: ActualWorkloadEntry[];
+  onActualWorkloadRequest?: (url: URL) => void;
+  failActualWorkload?: boolean;
   failTaskPatch?: boolean;
   failTaskPatchWhen?: (taskId: string, payload: unknown) => boolean;
   failRelationWhenHidden?: boolean;
@@ -241,11 +271,25 @@ const filterByQuery = (route: Route, data: MockData): MockData => {
   const url = new URL(route.request().url());
   const selectedStatuses = parseSelectedIds(url, 'status_ids').map((v) => Number(v)).filter(Number.isFinite);
   const selectedProjects = parseSelectedIds(url, 'project_ids').filter((id) => id !== 'none' && id !== '_none');
+  const selectedAssignees = parseSelectedIds(url, 'assigned_to_ids').concat(parseSelectedIds(url, 'assigned_to_id'));
+  const selectedTrackers = parseSelectedIds(url, 'tracker_ids').concat(parseSelectedIds(url, 'tracker_id'));
+  const selectedVersions = parseSelectedIds(url, 'fixed_version_ids').concat(parseSelectedIds(url, 'fixed_version_id'));
   const visibleProjectIds = new Set(selectedProjects);
 
   const tasks = data.tasks.filter((task) => {
     if (selectedStatuses.length > 0 && !selectedStatuses.includes(task.status_id)) return false;
     if (visibleProjectIds.size > 0 && !visibleProjectIds.has(String(task.project_id))) return false;
+    if (selectedAssignees.length > 0) {
+      const wantsUnassigned = selectedAssignees.some((id) => id === 'none' || id === '_none' || id === 'null');
+      const taskAssignee = task.assigned_to_id == null ? null : String(task.assigned_to_id);
+      if (taskAssignee === null ? !wantsUnassigned : !selectedAssignees.includes(taskAssignee)) return false;
+    }
+    if (selectedTrackers.length > 0 && !selectedTrackers.includes(String(task.tracker_id ?? ''))) return false;
+    if (selectedVersions.length > 0) {
+      const wantsUnset = selectedVersions.some((id) => id === 'none' || id === '_none' || id === 'null');
+      const taskVersion = task.fixed_version_id == null ? null : String(task.fixed_version_id);
+      if (taskVersion === null ? !wantsUnset : !selectedVersions.includes(taskVersion)) return false;
+    }
     return true;
   });
 
@@ -256,6 +300,8 @@ const filterByQuery = (route: Route, data: MockData): MockData => {
       const taskIds = new Set(tasks.map((task) => String(task.id)));
       return taskIds.has(String(relation.issue_from_id)) && taskIds.has(String(relation.issue_to_id));
     }),
+    baseline: data.baseline,
+    baseline_warnings: data.baseline_warnings,
     initial_state: deriveInitialState(url, data),
   };
 };
@@ -313,6 +359,11 @@ export const setupMockApp = async (page: Page, options?: SetupOptions) => {
         label_action_planned_overload: 'Planned overload',
         label_action_overload_days: 'assignee-days',
         label_action_open_workload: 'Open workload to calculate',
+        button_collapse: 'Collapse',
+        button_expand: 'Expand',
+        button_collapse_all: 'Collapse All',
+        button_expand_all: 'Expand All',
+        button_delete: 'Delete',
       },
       settings: {
         inline_edit_subject: '1',
@@ -342,6 +393,91 @@ export const setupMockApp = async (page: Page, options?: SetupOptions) => {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(payload),
+    });
+  });
+
+  await page.route('**/canvas_gantt/baseline.json**', async (route) => {
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON() as { scope?: string };
+      options?.onSaveBaseline?.(body);
+      if (options?.saveBaselineResponse) {
+        const res = options.saveBaselineResponse(body);
+        if (res.status >= 200 && res.status < 300 && res.body.baseline && typeof res.body.baseline === 'object') {
+          data.baseline = res.body.baseline as Record<string, unknown>;
+        }
+        await route.fulfill({
+          status: res.status,
+          contentType: 'application/json',
+          body: JSON.stringify(res.body),
+        });
+        return;
+      }
+
+      const scope = body?.scope === 'project' ? 'project' : 'filtered';
+      const tasksByIssueId = Object.fromEntries(
+        data.tasks.map((task) => [
+          String(task.id),
+          {
+            issue_id: task.id,
+            baseline_start_date: task.start_date,
+            baseline_due_date: task.due_date,
+          },
+        ]),
+      );
+      const snapshot = {
+        snapshot_id: `baseline-${Date.now()}`,
+        project_id: data.project.id,
+        captured_at: '2026-12-19T00:00:00Z',
+        captured_by_id: 1,
+        captured_by_name: 'Test User',
+        scope,
+        tasks_by_issue_id: tasksByIssueId,
+      };
+      data.baseline = snapshot;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: 'ok',
+          baseline: snapshot,
+          warnings: [],
+        }),
+      });
+      return;
+    }
+
+    await route.fallback();
+  });
+
+  await page.route('**/canvas_gantt/actual_workload.json**', async (route) => {
+    const url = new URL(route.request().url());
+    options?.onActualWorkloadRequest?.(url);
+    if (options?.failActualWorkload) {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Actual workload unavailable' }),
+      });
+      return;
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ entries: options?.actualWorkloadEntries ?? [] }),
+    });
+  });
+
+  await page.route('**/canvas_gantt/subtasks/trackers.json**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        trackers: options?.subtaskTrackers ?? [
+          { id: 1, name: 'Task' },
+          { id: 2, name: 'Bug' },
+        ],
+      }),
     });
   });
 
@@ -445,7 +581,11 @@ export const setupMockApp = async (page: Page, options?: SetupOptions) => {
       if (task) {
         const previousProjectId = task.project_id;
         if (typeof fields.subject === 'string') task.subject = fields.subject;
-        if (typeof fields.status_id === 'number') task.status_id = fields.status_id;
+        if (typeof fields.status_id === 'number') {
+          task.status_id = fields.status_id;
+          const status = data.statuses.find((entry) => entry.id === fields.status_id);
+          if (status) task.status_name = status.name;
+        }
         if (typeof fields.done_ratio === 'number') task.ratio_done = fields.done_ratio;
         if (typeof fields.project_id === 'number') {
           task.project_id = fields.project_id;
@@ -497,6 +637,36 @@ export const setupMockApp = async (page: Page, options?: SetupOptions) => {
           revision: task?.lock_version ?? 2,
           lock_version: task?.lock_version ?? 2,
           task_id: taskId,
+        }),
+      });
+      return;
+    }
+
+    if (route.request().method() === 'DELETE') {
+      const taskId = route.request().url().match(/tasks\/(\d+)\.json/)?.[1] ?? '';
+      options?.onDeleteTask?.(taskId);
+      if (options?.failTaskDelete) {
+        await route.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Delete forbidden' }),
+        });
+        return;
+      }
+
+      data.tasks = data.tasks.filter((entry) => String(entry.id) !== taskId);
+      data.relations = data.relations.filter(
+        (relation) => String(relation.issue_from_id) !== taskId && String(relation.issue_to_id) !== taskId,
+      );
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: 'ok',
+          completeness: 'partial',
+          deleted_task_id: taskId,
+          deleted_entity_ids: [taskId],
+          invalidated_entity_ids: [taskId],
         }),
       });
       return;
@@ -565,15 +735,28 @@ export const setupMockApp = async (page: Page, options?: SetupOptions) => {
         await route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'Parent is outside current view' }) });
         return;
       }
+      if (options?.bulkCreateSubtasksResponse) {
+        const res = options.bulkCreateSubtasksResponse(body);
+        await route.fulfill({
+          status: res.status,
+          contentType: 'application/json',
+          body: JSON.stringify(res.body),
+        });
+        return;
+      }
       const subjects = Array.isArray((body as { subjects?: unknown }).subjects) ? (body as { subjects: string[] }).subjects : [];
+      const subtasks = Array.isArray((body as { subtasks?: unknown }).subtasks)
+        ? (body as { subtasks: Array<{ subject: string }> }).subtasks.map((row) => row.subject)
+        : [];
+      const items = subjects.length > 0 ? subjects : subtasks;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           status: 'ok',
-          success_count: subjects.length,
+          success_count: items.length,
           fail_count: 0,
-          results: subjects.map((subject, index) => ({ status: 'ok', subject, issue_id: 900 + index })),
+          results: items.map((subject, index) => ({ status: 'ok', subject, issue_id: 900 + index })),
         }),
       });
       return;

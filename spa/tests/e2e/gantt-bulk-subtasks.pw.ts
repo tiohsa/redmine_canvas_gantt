@@ -112,3 +112,85 @@ test('does not show bulk create entry point for a parent outside the current vie
   await expect(page.getByText('Hidden parent')).toHaveCount(0);
   await expect(page.getByTestId('task-row-502')).toHaveCount(0);
 });
+
+test('switches from text to table mode preserving subjects and sends per-row tracker_id', async ({ page }) => {
+  const bulkPayloads: unknown[] = [];
+  await routeIssueEditFrame(page, 501);
+  await setupMockApp(page, {
+    mockData: bulkData,
+    subtaskTrackers: [
+      { id: 1, name: 'Task' },
+      { id: 2, name: 'Bug' },
+    ],
+    onBulkCreateSubtasks: (payload) => bulkPayloads.push(payload),
+  });
+  await page.goto('/');
+  await page.getByTestId('cell-501-subject').waitFor({ state: 'visible' });
+
+  await openContextMenu(page, 501);
+  await page.getByTestId('context-menu-edit-task').click();
+  await page.getByText('Bulk Ticket Creation').click();
+  await page.getByTestId('bulk-subtask-subjects').fill('First row\nSecond row');
+  await page.getByRole('button', { name: 'Table input' }).click();
+
+  await expect(page.getByTestId('bulk-subtask-table')).toBeVisible();
+  await expect(page.getByLabel('Subject 1')).toHaveValue('First row');
+  await expect(page.getByLabel('Subject 2')).toHaveValue('Second row');
+  await page.getByLabel('Tracker 2').selectOption('2');
+
+  await page.getByTestId('issue-dialog-footer').getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => bulkPayloads.length).toBe(1);
+  expect((bulkPayloads[0] as { subtasks?: unknown }).subtasks).toEqual([
+    { subject: 'First row' },
+    { subject: 'Second row', tracker_id: 2 },
+  ]);
+});
+
+test('does not send bulk create request for whitespace-only subjects', async ({ page }) => {
+  const bulkPayloads: unknown[] = [];
+  await routeIssueEditFrame(page, 501);
+  await setupMockApp(page, {
+    mockData: bulkData,
+    onBulkCreateSubtasks: (payload) => bulkPayloads.push(payload),
+  });
+  await page.goto('/');
+  await page.getByTestId('cell-501-subject').waitFor({ state: 'visible' });
+
+  await openContextMenu(page, 501);
+  await page.getByTestId('context-menu-edit-task').click();
+  await page.getByText('Bulk Ticket Creation').click();
+  await page.getByTestId('bulk-subtask-subjects').fill('   \n  ');
+  await page.getByTestId('issue-dialog-footer').getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByTestId('bulk-subtask-subjects')).toBeVisible();
+  expect(bulkPayloads).toHaveLength(0);
+});
+
+test('shows row error notification and preserves entered subjects on bulk create failure', async ({ page }) => {
+  await routeIssueEditFrame(page, 501);
+  await setupMockApp(page, {
+    mockData: bulkData,
+    bulkCreateSubtasksResponse: () => ({
+      status: 200,
+      body: {
+        status: 'ok',
+        success_count: 0,
+        fail_count: 1,
+        results: [
+          { status: 'error', subject: 'Bad child', errors: ['Subject is invalid for tracker'] },
+        ],
+      },
+    }),
+  });
+  await page.goto('/');
+  await page.getByTestId('cell-501-subject').waitFor({ state: 'visible' });
+
+  await openContextMenu(page, 501);
+  await page.getByTestId('context-menu-edit-task').click();
+  await page.getByText('Bulk Ticket Creation').click();
+  await page.getByTestId('bulk-subtask-subjects').fill('Bad child');
+  await page.getByTestId('issue-dialog-footer').getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByText('Subject is invalid for tracker')).toBeVisible();
+  await expect(page.getByTestId('bulk-subtask-subjects')).toHaveValue('Bad child');
+});

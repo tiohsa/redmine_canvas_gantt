@@ -12,6 +12,12 @@ snapshots:
       style: primary
       start: 0
       end: 13
+  "// @ts-nocheck\n":
+    labels:
+    - source: // @ts-nocheck
+      style: primary
+      start: 0
+      end: 14
   "// eslint-disable @typescript-eslint/no-explicit-any\n":
     labels:
     - source: // eslint-disable @typescript-eslint/no-explicit-any

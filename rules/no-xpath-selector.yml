@@ -1,0 +1,21 @@
+id: no-xpath-selector
+language: TypeScript
+severity: error
+message: "Avoid XPath selectors. Prefer getByRole, getByLabel, getByText, or data-testid inside a Page Object."
+note: "See agents/rules/testing-anti-patterns.md."
+files:
+  - spa/tests/e2e/**/*.ts
+  - spa/tests/e2e-redmine/**/*.ts
+  - website/tests/**/*.spec.ts
+ignores:
+  # Brownfield ratchet: remove entries once existing XPath selectors are replaced.
+  - spa/tests/e2e/dialog-settings-layout.pw.ts
+  - spa/tests/e2e-redmine/critical-path-settings.pw.ts
+rule:
+  any:
+    - pattern: $OBJ.locator($SEL)
+    - pattern: $OBJ.$($SEL)
+    - pattern: $OBJ.$$($SEL)
+constraints:
+  SEL:
+    regex: "^['\"`]\\s*(xpath=|//|\\(//)"

@@ -115,6 +115,154 @@
       "invariants": [
         "Invalid calendar reloads never replace the last valid snapshot"
       ]
+    },
+    {
+      "id": "gantt-baseline-lifecycle",
+      "summary": "Save filtered/project baselines, toggle comparison display, surface warnings, and preserve state on failure",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-baseline-lifecycle.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "save-and-toggle-baseline",
+          "steps": [
+            "Open baseline menu as viewer or editor",
+            "Save filtered or project baseline and toggle comparison display",
+            "Verify error preservation and warning notifications"
+          ]
+        }
+      ],
+      "invariants": [
+        "Viewers without baseline_editable cannot see save or delete controls",
+        "Failed baseline saves never clear or corrupt existing snapshots"
+      ]
+    },
+    {
+      "id": "gantt-workload",
+      "summary": "Render planned and actual workload effort, detect overload, and refetch on setting changes",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-workload.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "workload-pane-and-overload",
+          "steps": [
+            "Open workload pane from toolbar menu",
+            "Inspect planned and actual peak/total hours and overload actions",
+            "Toggle leaf-only/include-closed filters and verify API failure fallback"
+          ]
+        }
+      ],
+      "invariants": [
+        "Planned hours stay accurate when actual_workload.json fails",
+        "Actuals never masquerade as 0.0h on fetch failure"
+      ]
+    },
+    {
+      "id": "gantt-work-timer-lifecycle",
+      "summary": "Start, extend, stop, resume, discard, and record work timer sessions in a single tab",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-work-timer-lifecycle.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "single-tab-timer-lifecycle",
+          "steps": [
+            "Start timer on an issue row and extend running deadline",
+            "Stop, resume, discard with confirmation, or open Time Entry recording dialog",
+            "Verify competing session notice and disabled state when can_log_time is false"
+          ]
+        }
+      ],
+      "invariants": [
+        "Only one canonical session exists per user and Redmine instance"
+      ]
+    },
+    {
+      "id": "gantt-hierarchy-grouping",
+      "summary": "Collapse/expand hierarchies, group by project or assignee, toggle columns, and sort sidebar rows",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-hierarchy-grouping.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "hierarchy-grouping-columns-sort",
+          "steps": [
+            "Collapse and expand individual parent rows and all rows",
+            "Switch mutually exclusive grouping between project and assignee",
+            "Toggle column visibility with persistence and sort by header click"
+          ]
+        }
+      ],
+      "invariants": [
+        "Project and assignee grouping are mutually exclusive"
+      ]
+    },
+    {
+      "id": "gantt-csv-export-and-display",
+      "summary": "Export filtered CSV with formula escaping, persist row height/font size, and switch pane layouts",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-csv-export-and-display.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "csv-export-and-display-settings",
+          "steps": [
+            "Filter tasks and download CSV export verifying date-only and formula escaping",
+            "Update row height and font size and confirm reload persistence",
+            "Switch between left-only, right-only, and standard pane layouts"
+          ]
+        }
+      ],
+      "invariants": [
+        "Both left and right panes can never be hidden simultaneously"
+      ]
+    },
+    {
+      "id": "gantt-editing-and-permissions",
+      "summary": "Inline edit with Escape/Enter, Auto Save OFF staging/discard/save, context menu delete/unset parent, read-only guards, and multi-select",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-editing-and-permissions.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "editing-permissions-multiselect",
+          "steps": [
+            "Edit subject inline with cancel and save flows",
+            "Stage and discard or manually save when Auto Save is OFF",
+            "Unset parent and delete via context menu, verify read-only guards, and multi-select rows"
+          ]
+        }
+      ],
+      "invariants": [
+        "Read-only tasks never open inline editors"
+      ]
+    },
+    {
+      "id": "gantt-help-and-shortcuts",
+      "summary": "Open/close Help dialog and navigate filter and task selection via keyboard shortcuts",
+      "entryPoint": "/projects/ecookbook/canvas_gantt",
+      "selectors": {
+        "suite": "spa/tests/e2e/gantt-help-and-shortcuts.pw.ts"
+      },
+      "flows": [
+        {
+          "name": "help-dialog-and-keyboard-shortcuts",
+          "steps": [
+            "Open Help dialog from toolbar and dismiss with Escape",
+            "Use Ctrl+F, ArrowDown, ArrowUp, and Escape shortcuts"
+          ]
+        }
+      ],
+      "invariants": [
+        "Zero unhandled console or page errors"
+      ]
     }
   ]
 }

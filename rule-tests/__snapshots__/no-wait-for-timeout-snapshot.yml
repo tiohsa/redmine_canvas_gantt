@@ -1,0 +1,8 @@
+id: no-wait-for-timeout
+snapshots:
+  "await page.waitForTimeout(3000);\n":
+    labels:
+    - source: page.waitForTimeout(3000)
+      style: primary
+      start: 6
+      end: 31

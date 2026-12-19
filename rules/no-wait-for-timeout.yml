@@ -1,0 +1,15 @@
+id: no-wait-for-timeout
+language: TypeScript
+severity: error
+message: "Avoid fixed waitForTimeout(). Use Playwright web-first assertions (e.g. toBeVisible()), conditional waits with timeout, or waitForResponse() instead."
+note: "See agents/rules/testing-anti-patterns.md."
+files:
+  - spa/tests/e2e/**/*.ts
+  - spa/tests/e2e-redmine/**/*.ts
+  - website/tests/**/*.spec.ts
+ignores:
+  # Brownfield ratchet: remove entries once existing fixed waits are replaced.
+  - spa/tests/e2e/gantt-export.pw.ts
+  - spa/tests/e2e-redmine/business-calendar.pw.ts
+rule:
+  pattern: $PAGE.waitForTimeout($$$ARGS)
